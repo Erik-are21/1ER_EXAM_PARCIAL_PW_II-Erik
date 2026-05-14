@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Promedio 📊</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --verde:    #2ecc71;
+      --azul:     #6c5ce7;
+      --amarillo: #f9ca24;
+      --naranja:  #f0932b;
+      --rojo:     #e17055;
+      --fondo:    #f0f4ff;
+      --blanco:   #ffffff;
+      --texto:    #2d3436;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Times New Roman', serif;
+      background: var(--fondo);
+      /* Fondo alegre con burbujas de colores */
+      background-image:
+        radial-gradient(circle at 15% 25%, rgba(108,92,231,0.15) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(46,204,113,0.15) 0%, transparent 45%),
+        radial-gradient(circle at 50% 10%, rgba(249,202,36,0.12) 0%, transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(253,121,168,0.12) 0%, transparent 40%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .tarjeta {
+      background: var(--blanco);
+      border-radius: 8px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 12px 40px rgba(108,92,231,0.18);
+      text-align: center;
+    }
+
+    .emoji-grande {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: 'Times New Roman', serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--texto);
+      margin-bottom: 0.3rem;
+    }
+
+    .subtitulo {
+      font-size: 0.92rem;
+      color: #636e72;
+      margin-bottom: 2rem;
+    }
+
+    /* Inputs de notas */
+    .notas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .nota-quinta {
+      grid-column: span 2;
+    }
+
+    .grupo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #636e72;
+      margin-left: 4px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid #dfe6e9;
+      border-radius: 6px;
+      font-family: 'Times New Roman', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--texto);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 4px rgba(108,92,231,0.15);
+    }
+
+    /* Quita las flechitas del input number */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    .btn-calcular {
+      width: 100%;
+      margin-top: 1.2rem;
+      padding: 1rem;
+      background: #1a1a1a;
+      color: white;
+      font-family: 'Times New Roman', serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(26,26,26,0.35);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-calcular:hover {
+      background: #333333;
+      transform: translateY(-2px);
+    }
+
+    .btn-limpiar {
+      width: 100%;
+      margin-top: 0.7rem;
+      padding: 0.7rem;
+      background: transparent;
+      color: #636e72;
+      font-family: 'Times New Roman', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 2px solid #dfe6e9;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-limpiar:hover {
+      border-color: var(--rojo);
+      color: var(--rojo);
+    }
+
+    /* Resultado */
+    .resultado {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border-radius: 8px;
+      display: none; /* oculto hasta calcular */
+      animation: aparece 0.4s ease;
+    }
+
+    @keyframes aparece {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .resultado.excelente { background: #d5f5e3; border: 3px solid var(--verde); }
+    .resultado.bueno     { background: #fef9e7; border: 3px solid var(--amarillo); }
+    .resultado.regular   { background: #fdf0e0; border: 3px solid var(--naranja); }
+    .resultado.malo      { background: #fde8e6; border: 3px solid var(--rojo); }
+
+    .resultado-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .resultado-promedio {
+      font-family: 'Times New Roman', serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--texto);
+      line-height: 1;
+    }
+
+    .resultado-estado {
+      font-family: 'Times New Roman', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 0.3rem;
+    }
+
+    .resultado.excelente .resultado-estado { color: #1a9e55; }
+    .resultado.bueno     .resultado-estado { color: #d4a017; }
+    .resultado.regular   .resultado-estado { color: #c0790d; }
+    .resultado.malo      .resultado-estado { color: #c0392b; }
+
+    .resultado-desc {
+      font-size: 0.88rem;
+      color: #636e72;
+      margin-top: 0.5rem;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 0.8rem;
+      color: var(--rojo);
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #fde8e6;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+    }
+
+    /* Media queries para responsividad */
+    @media (max-width: 768px) {
+      .tarjeta {
+        padding: 1.8rem;
+        border-radius: 8px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .subtitulo {
+        font-size: 0.85rem;
+      }
+
+      .notas-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+
+      .nota-quinta {
+        grid-column: span 1;
+      }
+
+      input[type="number"] {
+        padding: 0.7rem 0.9rem;
+        font-size: 1.1rem;
+      }
+
+      .btn-calcular {
+        padding: 0.9rem;
+        font-size: 1rem;
+      }
+
+      .resultado-promedio {
+        font-size: 2.5rem;
+      }
+
+      .resultado-estado {
+        font-size: 1.2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+      }
+
+      .tarjeta {
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+      }
+
+      .emoji-grande {
+        font-size: 2.5rem;
+      }
+
+      input[type="number"] {
+        padding: 0.6rem 0.8rem;
+        font-size: 1rem;
+      }
+
+      .resultado-promedio {
+        font-size: 2rem;
+      }
+
+      .resultado-emoji {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tarjeta">
+    <div class="emoji-grande"></div>
+    <h1>Calculadora de Notas</h1>
+    <p class="subtitulo">Ingresa tus 5 notas (de 0 a 20) y descubre tu promedio</p>
+
+    <!-- Inputs para las 5 notas -->
+    <div class="notas-grid">
+      <div class="grupo">
+        <label for="n1"></label>
+        <input type="number" id="n1" min="0" max="20" step="0.01" placeholder="0–20" />
+      </div>
+      <div class="grupo">
+        <label for="n2"></label>
+        <input type="number" id="n2" min="0" max="20" step="0.01" placeholder="0–20" />
+      </div>
+      <div class="grupo">
+        <label for="n3"></label>
+        <input type="number" id="n3" min="0" max="20" step="0.01" placeholder="0–20" />
+      </div>
+      <div class="grupo">
+        <label for="n4"></label>
+        <input type="number" id="n4" min="0" max="20" step="0.01" placeholder="0–20" />
+      </div>
+      <div class="grupo nota-quinta">
+        <label for="n5"></label>
+        <input type="number" id="n5" min="0" max="20" step="0.01" placeholder="0–20" />
+      </div>
+    </div>
+
+    <p class="error-msg" id="error"> Por favor ingresa todas las notas entre 0 y 20.</p>
+
+    <button class="btn-calcular" onclick="calcularPromedio()">Calcular Promedio </button>
+    <button class="btn-limpiar"  onclick="limpiar()">Limpiar todo </button>
+
+    <!-- Bloque de resultado (se muestra al calcular) -->
+    <div class="resultado" id="resultado">
+      <div class="resultado-emoji" id="res-emoji"></div>
+      <div class="resultado-promedio" id="res-promedio"></div>
+      <div class="resultado-estado"  id="res-estado"></div>
+      <div class="resultado-desc"    id="res-desc"></div>
+    </div>
+  </div>
+
+  <script>
+   
+    function calcularPromedio() {
+
+      var ids   = ["n1", "n2", "n3", "n4", "n5"];
+      var notas = [];
+      var valido = true;
+
+      for (var i = 0; i < ids.length; i++) {
+        var valor = parseFloat(document.getElementById(ids[i]).value);
+
+        if (isNaN(valor) || valor < 0 || valor > 20) {
+          valido = false;
+          break;
+        }
+
+        notas.push(valor);
+      }
+
+      var errorDiv    = document.getElementById("error");
+      var resultadoDiv = document.getElementById("resultado");
+
+      if (!valido) {
+        errorDiv.style.display    = "block";
+        resultadoDiv.style.display = "none";
+        return;
+      }
+
+      errorDiv.style.display = "none";
+
+      // Cálculo del promedio
+      var suma     = notas[0] + notas[1] + notas[2] + notas[3] + notas[4];
+      var promedio = suma / 5;
+      var promedioRedondeado = Math.round(promedio * 100) / 100;
+
+      var estado, emoji, desc, clase;
+
+      if (promedio >= 18) {
+        estado = "Excelente";
+        desc   = "¡Felicitaciones! ";
+        clase  = "excelente";
+      } else if (promedio >= 14) {
+        estado = "Bueno ";
+        desc   = "¡Buen trabajo!";
+        clase  = "bueno";
+      } else if (promedio >= 11) {
+        estado = "Regular";
+        desc   = "Aprobado,";
+        clase  = "regular";
+      } else {
+        estado = "Malo";
+        desc   = "No llegaste al mínimo.";
+        clase  = "malo";
+      }
+
+      // Mostramos los resultados en el DOM
+      document.getElementById("res-emoji").textContent   = emoji;
+      document.getElementById("res-promedio").textContent = promedioRedondeado.toFixed(2);
+      document.getElementById("res-estado").textContent  = estado;
+      document.getElementById("res-desc").textContent    = desc;
+
+ 
+      resultadoDiv.className = "resultado " + clase;
+      resultadoDiv.style.display = "block";
+    }
+
+    function limpiar() {
+      var ids = ["n1", "n2", "n3", "n4", "n5"];
+      for (var i = 0; i < ids.length; i++) {
+        document.getElementById(ids[i]).value = "";
+      }
+      document.getElementById("error").style.display     = "none";
+      document.getElementById("resultado").style.display = "none";
+    }
+
+    // Permite calcular presionando Enter en cualquier input
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") calcularPromedio();
+    });
+  </script>
+
+</body>
+</html> 
